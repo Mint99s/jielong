@@ -136,13 +136,10 @@ class GameManager:
         card = cards[0]
         if not GameRules.is_valid_move(card, from_pile, to_pile):
             return False
-            
-        for c in cards:
-            from_pile.remove_card(c)
-            
-        for c in cards:
-            to_pile.add_card(c)
-            
+        
+        from_pile.remove_cards(cards)
+        to_pile.add_cards(cards)
+        
         if from_pile.cards:
             top_card = from_pile.get_top_card()
             if not top_card.face_up:

@@ -11,7 +11,6 @@ class Pile:
         
     def add_card(self, card, update_position=True):
         card.parent = None
-        card.child = None
         if self.cards:
             last_card = self.cards[-1]
             last_card.child = card
@@ -20,17 +19,66 @@ class Pile:
         if update_position:
             self.update_card_positions()
             
-    def remove_card(self, card):
-        if card in self.cards:
-            index = self.cards.index(card)
-            if index > 0:
-                self.cards[index - 1].child = None
-            if card.child:
-                card.child.parent = None
-            self.cards.remove(card)
+    def add_cards(self, cards, update_position=True):
+        if not cards:
+            return
+        
+        for card in cards:
             card.parent = None
-            card.child = None
+        
+        if self.cards:
+            last_card = self.cards[-1]
+            first_new_card = cards[0]
+            last_card.child = first_new_card
+            first_new_card.parent = last_card
+        
+        self.cards.extend(cards)
+        
+        if update_position:
             self.update_card_positions()
+            
+    def remove_card(self, card):
+        if card not in self.cards:
+            return
+        
+        index = self.cards.index(card)
+        
+        if index > 0:
+            self.cards[index - 1].child = None
+        
+        if card.child:
+            card.child.parent = None
+        
+        card.parent = None
+        
+        self.cards.remove(card)
+        self.update_card_positions()
+        
+    def remove_cards(self, cards):
+        if not cards:
+            return
+        
+        first_card = cards[0]
+        if first_card not in self.cards:
+            return
+        
+        index = self.cards.index(first_card)
+        
+        if index > 0:
+            self.cards[index - 1].child = None
+        
+        last_card = cards[-1]
+        if last_card.child:
+            last_card.child.parent = None
+        
+        first_card.parent = None
+        last_card.child = None
+        
+        for card in cards:
+            if card in self.cards:
+                self.cards.remove(card)
+        
+        self.update_card_positions()
             
     def get_top_card(self):
         if self.cards:

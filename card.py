@@ -85,7 +85,14 @@ class Card:
         return chain
     
     def can_drag(self):
-        return self.face_up
+        if not self.face_up:
+            return False
+        
+        if not self.child or not self.child.face_up:
+            return True
+        
+        draggable = self.get_draggable_chain()
+        return len(draggable) > 1
     
     def is_complete_sequence(self):
         if not self.face_up or self.rank != 'K':
