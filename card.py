@@ -47,12 +47,15 @@ class Card:
     def is_valid_chain(self):
         if not self.face_up:
             return False
-        chain = self.get_chain()
-        if len(chain) < 2:
+        
+        draggable = self.get_draggable_chain()
+        
+        if len(draggable) < 2:
             return True
-        for i in range(len(chain) - 1):
-            current = chain[i]
-            next_card = chain[i + 1]
+        
+        for i in range(len(draggable) - 1):
+            current = draggable[i]
+            next_card = draggable[i + 1]
             if not next_card.face_up:
                 return False
             if current.get_value() != next_card.get_value() + 1:
@@ -60,6 +63,29 @@ class Card:
             if current.suit != next_card.suit:
                 return False
         return True
+    
+    def get_draggable_chain(self):
+        if not self.face_up:
+            return []
+        
+        chain = [self]
+        current = self
+        
+        while current.child:
+            next_card = current.child
+            if not next_card.face_up:
+                break
+            if current.get_value() != next_card.get_value() + 1:
+                break
+            if current.suit != next_card.suit:
+                break
+            chain.append(next_card)
+            current = next_card
+            
+        return chain
+    
+    def can_drag(self):
+        return self.face_up
     
     def is_complete_sequence(self):
         if not self.face_up or self.rank != 'K':

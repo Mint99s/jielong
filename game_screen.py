@@ -166,10 +166,10 @@ class GameScreen:
             
         card, pile = self.game_manager.get_card_at_position(pos)
         if card and pile:
-            if card.face_up and card.is_valid_chain():
+            if card.can_drag():
                 self.selected_card = card
                 self.selected_pile = pile
-                self.drag_cards = card.get_chain()
+                self.drag_cards = card.get_draggable_chain()
                 self.drag_start_pos = pos
                 self.drag_offset = (card.x - pos[0], card.y - pos[1])
                 self.is_dragging = True

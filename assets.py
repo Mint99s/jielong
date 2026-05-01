@@ -14,24 +14,40 @@ class AssetManager:
         
     def _init_fonts(self):
         font_sizes = [12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 64, 72]
+        
+        font_priorities = [
+            'microsoftyahei',
+            'simhei',
+            'msyh',
+            'simsun',
+            'arial',
+            'segoeuisymbol',
+            'tahoma',
+            'sans-serif'
+        ]
+        
         for size in font_sizes:
-            try:
-                self.fonts[size] = pygame.font.SysFont(
-                    ['segoeuisymbol', 'arial', 'microsoftyahei', 
-                     'simhei', 'sans-serif'], 
-                    size, bold=False
-                )
-            except:
+            font_loaded = False
+            for font_name in font_priorities:
+                try:
+                    self.fonts[size] = pygame.font.SysFont(font_name, size, bold=False)
+                    font_loaded = True
+                    break
+                except:
+                    continue
+            if not font_loaded:
                 self.fonts[size] = pygame.font.Font(None, size)
         
         for size in font_sizes:
-            try:
-                self.fonts[f'bold_{size}'] = pygame.font.SysFont(
-                    ['segoeuisymbol', 'arial', 'microsoftyahei', 
-                     'simhei', 'sans-serif'], 
-                    size, bold=True
-                )
-            except:
+            font_loaded = False
+            for font_name in font_priorities:
+                try:
+                    self.fonts[f'bold_{size}'] = pygame.font.SysFont(font_name, size, bold=True)
+                    font_loaded = True
+                    break
+                except:
+                    continue
+            if not font_loaded:
                 self.fonts[f'bold_{size}'] = pygame.font.Font(None, size)
                 
     def get_font(self, size, bold=False):
@@ -51,34 +67,81 @@ class AssetManager:
             surface.blit(text_surface, (x, y))
         return text_rect
     
+    def _draw_suit_symbol(self, surface, suit, x, y, size, color):
+        if suit == 'spades':
+            points = [
+                (x, y - size * 0.6),
+                (x + size * 0.5, y + size * 0.2),
+                (x + size * 0.2, y + size * 0.15),
+                (x + size * 0.2, y + size * 0.6),
+                (x - size * 0.2, y + size * 0.6),
+                (x - size * 0.2, y + size * 0.15),
+                (x - size * 0.5, y + size * 0.2),
+            ]
+            pygame.draw.polygon(surface, color, points)
+            stem_rect = pygame.Rect(x - size * 0.08, y + size * 0.4, size * 0.16, size * 0.3)
+            pygame.draw.rect(surface, color, stem_rect)
+            
+        elif suit == 'hearts':
+            cx, cy = x, y
+            r = size * 0.35
+            
+            pygame.draw.circle(surface, color, (int(cx - r * 0.6), int(cy - r * 0.3)), int(r))
+            pygame.draw.circle(surface, color, (int(cx + r * 0.6), int(cy - r * 0.3)), int(r))
+            
+            points = [
+                (cx - r * 1.2, cy - r * 0.1),
+                (cx, cy + r * 0.8),
+                (cx + r * 1.2, cy - r * 0.1),
+            ]
+            pygame.draw.polygon(surface, color, points)
+            
+        elif suit == 'diamonds':
+            points = [
+                (x, y - size * 0.6),
+                (x + size * 0.4, y),
+                (x, y + size * 0.6),
+                (x - size * 0.4, y),
+            ]
+            pygame.draw.polygon(surface, color, points)
+            
+        elif suit == 'clubs':
+            cx, cy = x, y
+            r = size * 0.3
+            
+            pygame.draw.circle(surface, color, (int(cx), int(cy - r * 0.8)), int(r))
+            pygame.draw.circle(surface, color, (int(cx - r * 0.8), int(cy)), int(r))
+            pygame.draw.circle(surface, color, (int(cx + r * 0.8), int(cy)), int(r))
+            
+            stem_rect = pygame.Rect(cx - size * 0.08, cy - size * 0.1, size * 0.16, size * 0.7)
+            pygame.draw.rect(surface, color, stem_rect)
+            
+            pygame.draw.rect(surface, color, 
+                           (cx - size * 0.3, cy + size * 0.45, size * 0.6, size * 0.15))
+    
     def create_card_face(self, suit, rank):
         surface = pygame.Surface((CARD_WIDTH, CARD_HEIGHT), pygame.SRCALPHA)
         color = SUIT_COLORS[suit]
-        suit_symbol = SUIT_SYMBOLS[suit]
         
         pygame.draw.rect(surface, WHITE, (0, 0, CARD_WIDTH, CARD_HEIGHT), border_radius=8)
         pygame.draw.rect(surface, DARK_GRAY, (0, 0, CARD_WIDTH, CARD_HEIGHT), 2, border_radius=8)
         
         font_small = self.get_font(18, bold=True)
-        font_large = self.get_font(36, bold=True)
         
         rank_text = font_small.render(rank, True, color)
-        suit_text_small = font_small.render(suit_symbol, True, color)
-        suit_text_large = font_large.render(suit_symbol, True, color)
+        rank_width = rank_text.get_width()
         
         surface.blit(rank_text, (8, 5))
-        surface.blit(suit_text_small, (8, 25))
+        
+        self._draw_suit_symbol(surface, suit, 14, 35, 16, color)
         
         rank_text_flip = pygame.transform.rotate(rank_text, 180)
-        suit_text_small_flip = pygame.transform.rotate(suit_text_small, 180)
-        surface.blit(rank_text_flip, (CARD_WIDTH - 8 - rank_text.get_width(), 
+        surface.blit(rank_text_flip, (CARD_WIDTH - 8 - rank_width, 
                                        CARD_HEIGHT - 5 - rank_text.get_height()))
-        surface.blit(suit_text_small_flip, (CARD_WIDTH - 8 - suit_text_small.get_width(),
-                                            CARD_HEIGHT - 25 - suit_text_small.get_height()))
         
-        large_x = (CARD_WIDTH - suit_text_large.get_width()) // 2
-        large_y = (CARD_HEIGHT - suit_text_large.get_height()) // 2
-        surface.blit(suit_text_large, (large_x, large_y))
+        self._draw_suit_symbol(surface, suit, CARD_WIDTH - 14, CARD_HEIGHT - 35, 16, color)
+        
+        self._draw_suit_symbol(surface, suit, CARD_WIDTH // 2, CARD_HEIGHT // 2, 32, color)
         
         return surface
     
@@ -97,11 +160,18 @@ class AssetManager:
                 px = 15 + i * 20
                 py = 20 + j * 25
                 pygame.draw.circle(surface, pattern_color, (px, py), 4)
-                
-        font = self.get_font(28, bold=True)
-        text = font.render('♠♥♦♣', True, GOLD)
-        text_rect = text.get_rect(center=(CARD_WIDTH // 2, CARD_HEIGHT // 2))
-        surface.blit(text, text_rect)
+        
+        center_x = CARD_WIDTH // 2
+        center_y = CARD_HEIGHT // 2
+        
+        pygame.draw.polygon(surface, GOLD, [
+            (center_x, center_y - 20),
+            (center_x + 15, center_y + 10),
+            (center_x - 15, center_y + 10)
+        ])
+        
+        pygame.draw.circle(surface, GOLD, (center_x - 10, center_y - 10), 6)
+        pygame.draw.circle(surface, GOLD, (center_x + 10, center_y - 10), 6)
         
         return surface
     
